@@ -31,6 +31,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
 interface PdfReferencePaneProps {
   pdfs: ReferencePdfRecord[];
   pdfsLoading: boolean;
+  isStaticLibrary: boolean;
   selectedPdfId: string | null;
   onSelectPdf: (id: string | null) => void;
   onLoadPdfBytes: (pdf: ReferencePdfRecord) => Promise<ArrayBuffer>;
@@ -56,6 +57,7 @@ function formatProcessorLabel(tag: PdfProcessorTag): string {
 export const PdfReferencePane: React.FC<PdfReferencePaneProps> = ({
   pdfs,
   pdfsLoading,
+  isStaticLibrary,
   selectedPdfId,
   onSelectPdf,
   onLoadPdfBytes,
@@ -71,6 +73,7 @@ export const PdfReferencePane: React.FC<PdfReferencePaneProps> = ({
   onOwnerSignOut,
   initialFilter = 'all',
 }) => {
+  const canManagePdfs = isOwnerAdmin && !isStaticLibrary;
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const viewerContainerRef = useRef<HTMLDivElement | null>(null);
@@ -271,7 +274,7 @@ export const PdfReferencePane: React.FC<PdfReferencePaneProps> = ({
 
   const handleFilesSelected = useCallback(
     async (files: FileList | File[] | null) => {
-      if (!isOwnerAdmin || !files || files.length === 0) return;
+      if (!canManagePdfs || !files || files.length === 0) return;
       setIsUploading(true);
       setUploadErrors([]);
       try {
@@ -286,7 +289,7 @@ export const PdfReferencePane: React.FC<PdfReferencePaneProps> = ({
         setIsUploading(false);
       }
     },
-    [isOwnerAdmin, onUploadFiles, onSelectPdf]
+    [canManagePdfs, onUploadFiles, onSelectPdf]
   );
 
   const handleFitWidth = async () => {
@@ -334,7 +337,7 @@ export const PdfReferencePane: React.FC<PdfReferencePaneProps> = ({
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
       {/* Hidden multi-file input rendered only for verified owner */}
-      {isOwnerAdmin && (
+      {canManagePdfs && (
         <input
           ref={fileInputRef}
           type="file"
@@ -352,16 +355,16 @@ export const PdfReferencePane: React.FC<PdfReferencePaneProps> = ({
       {/* Top Controls & Role-Gated Access Bar */}
       <div
         onDragOver={
-          isOwnerAdmin
+          canManagePdfs
             ? (e) => {
                 e.preventDefault();
                 setIsDragging(true);
               }
             : undefined
         }
-        onDragLeave={isOwnerAdmin ? () => setIsDragging(false) : undefined}
+        onDragLeave={canManagePdfs ? () => setIsDragging(false) : undefined}
         onDrop={
-          isOwnerAdmin
+          canManagePdfs
             ? (e) => {
                 e.preventDefault();
                 setIsDragging(false);
@@ -370,13 +373,13 @@ export const PdfReferencePane: React.FC<PdfReferencePaneProps> = ({
             : undefined
         }
         className={`flex flex-wrap items-center justify-between gap-2.5 rounded-lg border px-3.5 py-2.5 transition-colors ${
-          isDragging && isOwnerAdmin
+          isDragging && canManagePdfs
             ? 'border-sky-500 bg-sky-50'
             : 'border-slate-200 bg-slate-50/80'
         }`}
       >
         <div className="flex flex-wrap items-center gap-2 min-w-0">
-          {isOwnerAdmin ? (
+          {canManagePdfs ? (
             <>
               <button
                 type="button"
@@ -409,7 +412,9 @@ export const PdfReferencePane: React.FC<PdfReferencePaneProps> = ({
             <>
               <span className="inline-flex items-center gap-1.5 rounded border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700">
                 <Lock className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-                {authUserEmail
+                {isStaticLibrary
+                  ? 'Static PDF library — updates require a new deployment'
+                  : authUserEmail
                   ? `Read-only (${authUserEmail}) — Owner only uploads`
                   : 'Read-only library — Owner only uploads'}
               </span>
@@ -423,7 +428,7 @@ export const PdfReferencePane: React.FC<PdfReferencePaneProps> = ({
                   <LogOut className="h-3 w-3" aria-hidden="true" />
                   Sign Out
                 </button>
-              ) : (
+              ) : !isStaticLibrary ? (
                 <button
                   type="button"
                   onClick={() => void onOwnerSignIn()}
@@ -437,7 +442,7 @@ export const PdfReferencePane: React.FC<PdfReferencePaneProps> = ({
                   )}
                   Owner Sign-In
                 </button>
-              )}
+              ) : null}
             </>
           )}
         </div>
@@ -476,6 +481,13 @@ export const PdfReferencePane: React.FC<PdfReferencePaneProps> = ({
         </div>
       </div>
 
+      {isStaticLibrary && (
+        <div className="rounded-md border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900">
+          To publish more PDFs, add them to <code className="font-mono">public/reference-pdfs</code>,
+          then build and deploy the site again.
+        </div>
+      )}
+
       {/* Auth / Validation Errors */}
       {(authError || uploadErrors.length > 0) && (
         <div
@@ -512,16 +524,16 @@ export const PdfReferencePane: React.FC<PdfReferencePaneProps> = ({
       ) : pdfs.length === 0 ? (
         <div
           onDragOver={
-            isOwnerAdmin
+            canManagePdfs
               ? (e) => {
                   e.preventDefault();
                   setIsDragging(true);
                 }
               : undefined
           }
-          onDragLeave={isOwnerAdmin ? () => setIsDragging(false) : undefined}
+          onDragLeave={canManagePdfs ? () => setIsDragging(false) : undefined}
           onDrop={
-            isOwnerAdmin
+            canManagePdfs
               ? (e) => {
                   e.preventDefault();
                   setIsDragging(false);
@@ -530,7 +542,7 @@ export const PdfReferencePane: React.FC<PdfReferencePaneProps> = ({
               : undefined
           }
           className={`flex flex-1 flex-col items-center justify-center rounded-lg border-2 border-dashed p-8 text-center transition-colors ${
-            isDragging && isOwnerAdmin
+            isDragging && canManagePdfs
               ? 'border-sky-500 bg-sky-50/70'
               : 'border-slate-200 bg-slate-50/50'
           }`}
@@ -539,14 +551,16 @@ export const PdfReferencePane: React.FC<PdfReferencePaneProps> = ({
             <FileText className="h-5 w-5" aria-hidden="true" />
           </div>
           <h3 className="text-sm font-semibold text-slate-900">
-            {isOwnerAdmin ? 'No study PDFs uploaded yet' : 'No study PDFs published yet'}
+            {canManagePdfs ? 'No study PDFs uploaded yet' : 'No study PDFs published yet'}
           </h3>
           <p className="mt-1 max-w-md text-xs text-slate-600 leading-relaxed">
-            {isOwnerAdmin
+            {isStaticLibrary
+              ? 'Add PDF files to the project’s public/reference-pdfs folder, then rebuild and redeploy the site to publish them.'
+              : canManagePdfs
               ? 'Upload your 8085 or 8086 datasheets, textbook chapters, or lab handouts (up to 10 MB per PDF). Students can read and download them here.'
               : 'Only the site owner can upload study guides. Once published, all 8085/8086 PDFs appear here for viewing and download.'}
           </p>
-          {isOwnerAdmin ? (
+          {canManagePdfs ? (
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
@@ -556,7 +570,7 @@ export const PdfReferencePane: React.FC<PdfReferencePaneProps> = ({
               Choose PDF Files
             </button>
           ) : (
-            !authUserEmail && (
+            !isStaticLibrary && !authUserEmail && (
               <button
                 type="button"
                 onClick={() => void onOwnerSignIn()}
@@ -576,7 +590,7 @@ export const PdfReferencePane: React.FC<PdfReferencePaneProps> = ({
             <div className="border-b border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-600 flex items-center justify-between">
               <span>Study PDFs ({filteredPdfs.length})</span>
               <span className="text-slate-400 font-normal">
-                {isOwnerAdmin ? 'Owner edit' : 'Read-only'}
+                {canManagePdfs ? 'Owner edit' : 'Read-only'}
               </span>
             </div>
             <div className="flex-1 overflow-y-auto p-2 space-y-1.5">
@@ -619,7 +633,7 @@ export const PdfReferencePane: React.FC<PdfReferencePaneProps> = ({
                       </button>
 
                       <div className="mt-2 flex items-center justify-between gap-2 border-t border-slate-100 pt-1.5">
-                        {isOwnerAdmin ? (
+                        {canManagePdfs ? (
                           <>
                             <label className="sr-only" htmlFor={`pdf-tag-${pdf.id}`}>
                               Topic tag for {pdf.name}
@@ -659,7 +673,7 @@ export const PdfReferencePane: React.FC<PdfReferencePaneProps> = ({
                               <Download className="h-3.5 w-3.5" aria-hidden="true" />
                             )}
                           </button>
-                          {isOwnerAdmin && (
+                          {canManagePdfs && (
                             <button
                               type="button"
                               onClick={() => void onDeletePdf(pdf.id)}

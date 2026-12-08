@@ -1009,6 +1009,7 @@ export default function App() {
         onInsertExample={handleInsertSnippet}
         pdfs={referencePdfs}
         pdfsLoading={pdfsLoading}
+        isStaticLibrary={import.meta.env.PROD}
         selectedPdfId={selectedPdfId}
         onSelectPdf={setSelectedPdfId}
         onLoadPdfBytes={handleLoadPdfBytes}

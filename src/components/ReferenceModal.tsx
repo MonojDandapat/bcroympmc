@@ -16,6 +16,7 @@ interface ReferenceModalProps {
   onInsertExample: (snippet: string, processor: ProcessorType) => void;
   pdfs: ReferencePdfRecord[];
   pdfsLoading: boolean;
+  isStaticLibrary: boolean;
   selectedPdfId: string | null;
   onSelectPdf: (id: string | null) => void;
   onLoadPdfBytes: (pdf: ReferencePdfRecord) => Promise<ArrayBuffer>;
@@ -39,6 +40,7 @@ export const ReferenceModal: React.FC<ReferenceModalProps> = ({
   onInsertExample,
   pdfs,
   pdfsLoading,
+  isStaticLibrary,
   selectedPdfId,
   onSelectPdf,
   onLoadPdfBytes,
@@ -191,6 +193,7 @@ export const ReferenceModal: React.FC<ReferenceModalProps> = ({
             <PdfReferencePane
               pdfs={pdfs}
               pdfsLoading={pdfsLoading}
+              isStaticLibrary={isStaticLibrary}
               selectedPdfId={selectedPdfId}
               onSelectPdf={onSelectPdf}
               onLoadPdfBytes={onLoadPdfBytes}
@@ -383,7 +386,7 @@ npm start        # Serve the built website and saved PDFs`}
               <section className="space-y-1.5">
                 <h3 className="text-sm font-bold text-slate-900">Online Deployment</h3>
                 <p>
-                  The website needs its Node server to save PDF uploads for all visitors. Build with <code className="font-mono text-sky-700 bg-sky-50 px-1 rounded">npm run build</code>, then run <code className="font-mono text-sky-700 bg-sky-50 px-1 rounded">npm start</code>. Deploy the project to a Node.js host with persistent disk storage; a static-only host cannot save new uploads. PDFs are stored in <code className="font-mono text-sky-700 bg-sky-50 px-1 rounded">storage/reference-pdfs/</code> by default.
+                  For Firebase Hosting, place public PDFs in <code className="font-mono text-sky-700 bg-sky-50 px-1 rounded">public/reference-pdfs/</code>, then run <code className="font-mono text-sky-700 bg-sky-50 px-1 rounded">npm run build</code> and <code className="font-mono text-sky-700 bg-sky-50 px-1 rounded">firebase deploy --only hosting</code>. Add more PDFs to that folder and deploy again to publish them. The deployed library is read-only; the local development server stores its uploads in <code className="font-mono text-sky-700 bg-sky-50 px-1 rounded">storage/reference-pdfs/</code>.
                 </p>
               </section>
             </div>

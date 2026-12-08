@@ -11,6 +11,7 @@ export interface ReferencePdfRecord {
   size: number;
   processorTag: PdfProcessorTag;
   addedAt: number;
+  url?: string;
   chunkCount?: number;
   ownerUid?: string;
   data?: ArrayBuffer;
@@ -154,7 +155,10 @@ async function ownerHeaders(): Promise<HeadersInit> {
 }
 
 export async function loadReferencePdfsFromStorage(): Promise<ReferencePdfRecord[]> {
-  const response = await fetch('/api/reference-pdfs');
+  const response = await fetch(
+    import.meta.env.PROD ? '/reference-pdfs/index.json' : '/api/reference-pdfs',
+    { cache: import.meta.env.PROD ? 'no-cache' : 'default' }
+  );
   return readApiResponse<ReferencePdfRecord[]>(response);
 }
 
@@ -164,7 +168,9 @@ export async function loadPdfBinaryFromStorage(pdf: ReferencePdfRecord): Promise
     return cached;
   }
 
-  const response = await fetch(`/api/reference-pdfs/${encodeURIComponent(pdf.id)}/file`);
+  const response = await fetch(
+    pdf.url ?? `/api/reference-pdfs/${encodeURIComponent(pdf.id)}/file`
+  );
   if (!response.ok) {
     let message = `Could not load "${pdf.name}" (${response.status}).`;
     try {

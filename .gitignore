@@ -1,5 +1,7 @@
 node_modules/
 .aistudio/
+.firebase/
+y/
 build/
 dist/
 coverage/

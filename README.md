@@ -50,9 +50,7 @@ npm run dev
 ```
 
 Open `http://localhost:3000` in your browser. Study PDFs are stored as files in
-`storage/reference-pdfs/`. PDFs copied into that folder are picked up automatically; the app
-creates a small JSON sidecar for each one with its display name and tag. No database is used for
-the PDF library.
+`storage/reference-pdfs/` while running locally. No database is used for the PDF library.
 
 ## Step-by-Step VS Code Setup
 
@@ -69,26 +67,26 @@ npm run lint
 npm test
 ```
 
-## Building & Deploying Online
+## Deploying to Firebase Hosting
 
-The editor runs in the browser. PDF uploads need the included Node server so it can save files
-in `storage/reference-pdfs/` and serve them to every visitor. Firebase is used only for Google
-sign-in to allow the site owner to manage PDFs.
+Firebase Hosting serves the built site from `dist/`. Place PDFs you want visitors to see in
+`public/reference-pdfs/`; these files are included in the public website deployment. The build
+command creates the PDF list automatically.
 
 ```bash
 npm run build
-npm start
+firebase deploy --only hosting
 ```
 
-Deploy the project to a Node.js host that keeps the `storage/reference-pdfs/` folder between
-restarts. Set the start command to `npm start` and the build command to `npm run build`. If the
-host provides a persistent disk, set `PDF_STORAGE_DIR` to its mounted folder. Static-only hosting
-such as GitHub Pages cannot accept uploads or save files. On hosts with temporary filesystems,
-uploaded PDFs may disappear when the server restarts.
+When you add another PDF, put it in `public/reference-pdfs/`, then build and deploy again. The
+deployed library is read-only; website visitors cannot upload files directly. The local `npm run
+dev` server still supports uploads into `storage/reference-pdfs/` for local use.
+
+Pushing to `main` also builds and deploys Firebase Hosting through the included GitHub Actions
+workflow. `firebase.json` and `.firebaserc` point the Firebase CLI at the configured hosting site.
 
 The PDF list and viewing links are public. Upload, tag editing, and deletion require the verified
-site owner Google account. Set `FIREBASE_PROJECT_ID` if deploying with a different Firebase Auth
-project.
+site owner Google account when using the local development server.
 
 ## Supported Scope & Documented Limitations
 
