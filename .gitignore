@@ -1,0 +1,11 @@
+node_modules/
+.aistudio/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+storage/reference-pdfs/*.pdf
+storage/reference-pdfs/*.json

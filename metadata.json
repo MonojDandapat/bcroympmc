@@ -1,0 +1,6 @@
+{
+  "name": "bcroympmc",
+  "description": "Online Intel 8085 and 8086 assembly compiler, machine code generator, CPU simulator, and interactive debugger.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
